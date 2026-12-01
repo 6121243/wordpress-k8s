@@ -1,0 +1,29 @@
+# PARTIE 2 — Livraison pilotée par Git (GitOps) avec Argo CD
+# Argo CD surveille ce dépôt (branche main, dossier k8s/overlays/prod) et compare
+# en continu le cluster à Git :
+#  - automated : un commit fusionné dans main est déployé automatiquement
+#  - selfHeal  : une modification manuelle du cluster (kubectl edit/scale/delete)
+#                est détectée (OutOfSync) puis annulée automatiquement
+#  - prune     : un objet retiré de Git est supprimé du cluster
+# Retour arrière : git revert du commit fautif (Git reste la source de vérité).
+# Hors Git, volontairement : le Secret (créé depuis .env) et les PV NFS (objets cluster).
+# Installation : kubectl apply -f k8s/argocd/wordpress-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wordpress
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/6121243/wordpress-k8s.git
+    targetRevision: main
+    path: k8s/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wordpress
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+  revisionHistoryLimit: 10
