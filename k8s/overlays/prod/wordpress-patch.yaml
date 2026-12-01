@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: wordpress
 spec:
-  replicas: 2
+  replicas: 3
   # Mise à jour sans coupure : un nouveau pod doit être prêt avant d'en retirer un ancien
   strategy:
     type: RollingUpdate
