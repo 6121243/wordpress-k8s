@@ -46,4 +46,3 @@ spec:
             preStop:
               exec:
                 command: ["sleep", "10"]
-	ligne_cassee: oui
